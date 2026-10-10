@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRIS — Real-Time Object Detection Platform</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/css/main.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="site-header">
+            <div class="header-bar">
+                <div class="brand">
+                    <span class="brand-mark">IRIS</span>
+                    <span class="brand-label">REAL-TIME OBJECT DETECTION</span>
+                </div>
+                <nav class="main-nav" role="navigation" aria-label="Main navigation">
+                    <a href="#live" class="nav-link" data-section="live">01 LIVE FEED</a>
+                    <a href="#events" class="nav-link" data-section="events">02 EVENTS</a>
+                    <a href="#stats" class="nav-link" data-section="stats">03 STATISTICS</a>
+                    <a href="#sessions" class="nav-link" data-section="sessions">04 SESSIONS</a>
+                </nav>
+                <div class="header-status">
+                    <span class="status-indicator" id="connection-status" data-status="disconnected">
+                        <span class="status-dot"></span>
+                        <span class="status-text">DISCONNECTED</span>
+                    </span>
+                    <span class="status-indicator" id="db-status" data-status="disconnected">
+                        <span class="status-dot"></span>
+                        <span class="status-text">DB OFFLINE</span>
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <main class="site-main">
+            <section id="live" class="section section-live active" aria-labelledby="live-title">
+                <div class="section-header">
+                    <h1 id="live-title" class="section-title">LIVE DETECTION FEED</h1>
+                    <div class="section-meta">
+                        <span class="meta-item">SOURCE: <strong id="current-source">CAMERA_0</strong></span>
+                        <span class="meta-item">FPS: <strong id="current-fps">0.0</strong></span>
+                        <span class="meta-item">DETECTIONS: <strong id="current-detections">0</strong></span>
+                    </div>
+                </div>
+                
+                <div class="live-grid">
+                    <div class="video-panel">
+                        <div class="video-container">
+                            <img id="video-stream" class="video-frame" src="" alt="Live detection feed" aria-live="polite">
+                            <canvas id="browser-canvas" class="video-frame" width="640" height="640" aria-label="Live in-browser detection"></canvas>
+                            <div class="video-overlay" id="video-placeholder">
+                                <div class="placeholder-content">
+                                    <span class="placeholder-icon">◼</span>
+                                    <p class="placeholder-text">AWAITING STREAM</p>
+                                    <p class="placeholder-sub">CLICK START TO BEGIN DETECTION</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="video-controls">
+                            <button id="btn-start" class="btn btn-primary btn-glass" aria-label="Start detection">
+                                <span class="btn-text">START DETECTION</span>
+                            </button>
+                            <button id="btn-stop" class="btn btn-secondary btn-glass" aria-label="Stop detection" disabled>
+                                <span class="btn-text">STOP DETECTION</span>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="detection-panel">
+                        <div class="panel-header">
+                            <h2 class="panel-title">ACTIVE DETECTIONS</h2>
+                            <span class="panel-count" id="detection-count">0</span>
+                        </div>
+                        <div class="detection-list" id="detection-list" role="list" aria-label="Current detections">
+                            <div class="detection-empty">NO OBJECTS DETECTED</div>
+                        </div>
+                        <div class="panel-divider"></div>
+                        <div class="detection-summary">
+                            <h3 class="summary-title">CLASS BREAKDOWN</h3>
+                            <div class="class-breakdown" id="class-breakdown">
+                                <div class="class-empty">NO DATA</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="events" class="section section-events" aria-labelledby="events-title">
+                <div class="section-header">
+                    <h1 id="events-title" class="section-title">DETECTION EVENTS</h1>
+                    <div class="section-controls">
+                        <div class="filter-group">
+                            <label for="event-limit" class="filter-label">LIMIT</label>
+                            <select id="event-limit" class="filter-select">
+                                <option value="25">25</option>
+                                <option value="50" selected>50</option>
+                                <option value="100">100</option>
+                                <option value="200">200</option>
+                            </select>
+                        </div>
+                        <button id="btn-refresh-events" class="btn btn-secondary btn-glass">
+                            <span class="btn-text">REFRESH</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="events-table-container">
+                    <table class="events-table" role="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">#</th>
+                                <th scope="col">TIMESTAMP</th>
+                                <th scope="col">CLASS</th>
+                                <th scope="col">CONFIDENCE</th>
+                                <th scope="col">BBOX</th>
+                                <th scope="col">SOURCE</th>
+                            </tr>
+                        </thead>
+                        <tbody id="events-body">
+                            <tr class="loading-row">
+                                <td colspan="6">LOADING EVENTS...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <div class="pagination" id="events-pagination">
+                    <button class="btn btn-secondary btn-sm" id="prev-page" disabled>PREVIOUS</button>
+                    <span class="page-info" id="page-info">PAGE 1</span>
+                    <button class="btn btn-secondary btn-sm" id="next-page">NEXT</button>
+                </div>
+            </section>
+
+            <section id="stats" class="section section-stats" aria-labelledby="stats-title">
+                <div class="section-header">
+                    <h1 id="stats-title" class="section-title">STATISTICS</h1>
+                    <div class="section-controls">
+                        <div class="filter-group">
+                            <label for="stats-hours" class="filter-label">TIME RANGE</label>
+                            <select id="stats-hours" class="filter-select">
+                                <option value="1">LAST HOUR</option>
+                                <option value="6">LAST 6 HOURS</option>
+                                <option value="24" selected>LAST 24 HOURS</option>
+                                <option value="168">LAST 7 DAYS</option>
+                            </select>
+                        </div>
+                        <button id="btn-refresh-stats" class="btn btn-secondary btn-glass">
+                            <span class="btn-text">REFRESH</span>
+                        </button>
+                    </div>
+                </div>
+                
+                <div class="stats-grid">
+                    <article class="stat-card">
+                        <div class="stat-value" id="stat-total">0</div>
+                        <div class="stat-label">TOTAL EVENTS</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-value" id="stat-classes">0</div>
+                        <div class="stat-label">UNIQUE CLASSES</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-value" id="stat-confidence">0.00%</div>
+                        <div class="stat-label">AVG CONFIDENCE</div>
+                    </article>
+                    <article class="stat-card">
+                        <div class="stat-value" id="stat-session">—</div>
+                        <div class="stat-label">CURRENT SESSION</div>
+                    </article>
+                </div>
+                
+                <div class="chart-section">
+                    <h2 class="chart-title">CLASS DISTRIBUTION</h2>
+                    <div class="chart-container" id="class-distribution">
+                        <div class="chart-empty">NO DETECTION DATA AVAILABLE</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="sessions" class="section section-sessions" aria-labelledby="sessions-title">
+                <div class="section-header">
+                    <h1 id="sessions-title" class="section-title">DETECTION SESSIONS</h1>
+                    <button id="btn-refresh-sessions" class="btn btn-secondary btn-glass">
+                        <span class="btn-text">REFRESH</span>
+                    </button>
+                </div>
+                
+                <div class="sessions-list" id="sessions-list">
+                    <div class="loading-state">LOADING SESSIONS...</div>
+                </div>
+            </section>
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <span class="footer-mark">IRIS</span>
+                    <p class="footer-tagline">REAL-TIME OBJECT DETECTION PLATFORM</p>
+                </div>
+                <div class="footer-tech">
+                    <span>YOLOv8</span>
+                    <span>ONNX RUNTIME</span>
+                    <span>OPENCV</span>
+                    <span>FLASK</span>
+                    <span>MYSQL</span>
+                    <span>SOCKET.IO</span>
+                </div>
+                <div class="footer-copy">
+                    <p>IRIS GLASS DESIGN SYSTEM v1.0</p>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script src="https://cdn.socket.io/4.7.4/socket.io.min.js"></script>
+    <script src="/js/detect.js"></script>
+    <script src="/js/main.js"></script>
+</body>
+</html>

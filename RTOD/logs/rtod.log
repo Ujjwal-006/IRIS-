@@ -1,0 +1,9 @@
+2026-10-10 10:52:10,548 - mysql.connector - INFO - package: mysql.connector.plugins
+2026-10-10 10:52:10,549 - mysql.connector - INFO - plugin_name: caching_sha2_password
+2026-10-10 10:52:10,549 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLCachingSHA2PasswordAuthPlugin
+2026-10-10 10:52:10,551 - mysql.connector - INFO - package: mysql.connector.plugins
+2026-10-10 10:52:10,551 - mysql.connector - INFO - plugin_name: mysql_native_password
+2026-10-10 10:52:10,556 - mysql.connector - INFO - AUTHENTICATION_PLUGIN_CLASS: MySQLNativePasswordAuthPlugin
+2026-10-10 10:52:11,103 - backend.db.connection - INFO - Database connection pool initialized successfully
+2026-10-10 10:52:11,155 - backend.db.connection - INFO - Database schema initialized successfully
+2026-10-10 10:52:11,155 - backend.db.connection - INFO - Database schema ready
